@@ -1,9 +1,9 @@
 import json
 from unittest.mock import MagicMock, create_autospec
 
-import httpx
 import pytest
 from codegrade._api.user import UserService
+from codegrade.errors import HttpRequestError
 
 from codegrade_exporter import cli
 from codegrade_exporter.browser import BrowserError, _watch_for_token, session_token
@@ -126,6 +126,6 @@ def test_pasted_token_stays_logged_in(monkeypatch, client):
 
 
 def test_failed_logout_is_only_a_warning(monkeypatch, client, capsys):
-    client.user.logout.side_effect = httpx.ConnectError("offline")
+    client.user.logout.side_effect = HttpRequestError("offline")
     use_session(monkeypatch, client, "browser")
     assert "Could not log out" in capsys.readouterr().out

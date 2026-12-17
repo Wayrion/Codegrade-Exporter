@@ -14,8 +14,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import codegrade
-import httpx
-from codegrade.errors import ApiResponseError
+from codegrade.errors import ApiResponseError, CodeGradeError
 from codegrade.models.base_error import BaseError
 from codegrade.models.logout_user_data import LogoutUserData
 
@@ -45,7 +44,6 @@ LOGIN_METHODS = (
     Choice("password", "Password", "CodeGrade username and password"),
     Choice("token", "Session token", "copied from a browser where you are logged in"),
 )
-API_ERRORS = (BaseError, ApiResponseError, httpx.HTTPError)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -208,7 +206,7 @@ def log_out(client: codegrade.AuthenticatedClient) -> None:
     try:
         with Spinner("Logging out"):
             client.user.logout(LogoutUserData(token=client.token))
-    except API_ERRORS as exc:
+    except CodeGradeError as exc:
         if not is_logged_out(exc):
             warn(f"Could not log out: {describe_error(exc)}")
 
@@ -385,6 +383,6 @@ def main() -> None:
     except (KeyboardInterrupt, EOFError):
         print()
         sys.exit(130)
-    except API_ERRORS as exc:
+    except CodeGradeError as exc:
         error(describe_error(exc))
         sys.exit(1)

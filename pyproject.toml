@@ -16,7 +16,7 @@ classifiers = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "codegrade>=18.0.25,<19",
+    "codegrade>=18.1.0,<19",
     "websockets>=14",
 ]
 

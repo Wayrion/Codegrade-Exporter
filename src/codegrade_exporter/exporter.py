@@ -12,9 +12,8 @@ from functools import cached_property
 from pathlib import Path
 from typing import Any
 
-import httpx
 from codegrade import AuthenticatedClient
-from codegrade.errors import ApiResponseError
+from codegrade.errors import ApiResponseError, HttpRequestError
 from codegrade.models.base_error import BaseError
 from codegrade.utils import to_dict
 
@@ -30,8 +29,8 @@ def describe_error(exc: BaseException) -> str:
         return exc.message
     if isinstance(exc, ApiResponseError):
         return f"CodeGrade returned HTTP {exc.response.status_code}"
-    if isinstance(exc, httpx.HTTPError):
-        return f"could not reach CodeGrade ({exc or type(exc).__name__})"
+    if isinstance(exc, HttpRequestError):
+        return f"could not reach CodeGrade ({exc})"
     return str(exc) or type(exc).__name__
 
 
